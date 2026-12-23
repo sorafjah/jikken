@@ -1,9 +1,9 @@
-import * as S from './sim.js?v=2';
-import * as AG from './agents.js?v=2';
-import * as AU from './audio.js?v=2';
-import {Renderer} from './render.js?v=2';
-import {M,TABLE,KIND,BASIC,EXTRA} from './mats.js?v=2';
-import {ENTRIES} from './entries.js?v=2';
+import * as S from './sim.js?v=3';
+import * as AG from './agents.js?v=3';
+import * as AU from './audio.js?v=3';
+import {Renderer} from './render.js?v=3';
+import {M,TABLE,KIND,BASIC,EXTRA} from './mats.js?v=3';
+import {ENTRIES} from './entries.js?v=3';
 const $=q=>document.querySelector(q),A=AG.A;
 const tank=$('#tank'),cv=$('#gl'),ov=$('#ov'),ox=ov.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -119,10 +119,10 @@ for(const n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventLis
 for(const n of ['touchstart','touchmove','gesturestart'])tank.addEventListener(n,e=>{if(e.target===cv)e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 function pour(){
-  calm=ptr.size?0:calm+1;AG.setCalm(calm);
+  calm=ptr.size?0:calm+1;AG.setCalm(calm);S.holds.length=0;
   for(const p of ptr.values()){p.t++;if(p.mute>0){p.mute--;continue}
     if(sel==='BOLT'){if(p.t%75===1)S.bolt(p.x,1);p.lx=p.x;p.ly=p.y;continue}
-    const base=Math.max(4,S.W/52),r=base*(1+Math.min(p.t,110)/110*.75)*(sel==='SEED'?1.3:1);const dx=p.x-p.lx,dy=p.y-p.ly,d=Math.hypot(dx,dy),n=Math.min(40,Math.ceil(d/(r*.6))||1);
+    const base=Math.max(4,S.W/52),r=base*(1+Math.min(p.t,110)/110*.75)*(sel==='SEED'?1.3:1);if(sel==='IRON')S.holds.push({x:p.x,y:p.y,r:Math.max(2,r*.42)+2});const dx=p.x-p.lx,dy=p.y-p.ly,d=Math.hypot(dx,dy),n=Math.min(40,Math.ceil(d/(r*.6))||1);
     if(KIND[M[sel]]===3)S.pourLiquid(sel,p.lx,p.ly,p.x,p.y,r);else for(let i=1;i<=n;i++)S.paint(sel,p.lx+dx*i/n,p.ly+dy*i/n,r);p.lx=p.x;p.ly=p.y}
 }
 /* ---- つなぎ ---- */

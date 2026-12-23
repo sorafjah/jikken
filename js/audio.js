@@ -45,6 +45,7 @@ export function play(n,a=1,x=.5){if(!C||!on)return;const t=C.currentTime;const g
     case'nom':tone(260,t,.10,.09,{to:130,type:'triangle',x});break;
     case'boing':tone(150*a,t,.3,.35,{to:420*a,x,gl:.12,wet:.2});tone(300*a,t+.10,.10,.3,{to:180*a,x});break;
     case'piyo':for(let i=0;i<2;i++)tone(2100*a,t+i*.13,.12,.10,{to:3300*a,gl:.05,x,wet:.35});break;
+    case'clank':{nz(t,.25*a,.07,'bandpass',2600,0,{x,q:3});tone(150-60*a,t,.45*a,.16,{to:60,x});for(const [f,v] of [[523,.16],[1244,.09],[2093,.05]])tone(f*(1.25-a*.4),t,v*(.4+a*.6),.5+a*.5,{x,wet:.6});break;}
     case'peck':tone(900,t,.06,.04,{to:500,x,type:'triangle'});break;
     case'sprout':tone(420*a,t,.07,.18,{to:900*a,x,wet:.4});break;
     case'bh':tone(46,t,.5,6,{to:90,a:1.5});tone(69,t,.25,6,{to:138,a:2,type:'triangle',wet:.6});break;

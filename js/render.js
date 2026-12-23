@@ -1,5 +1,5 @@
 // WebGL2 で粒を光らせて描く
-import {TABLE} from './mats.js?v=2';
+import {TABLE} from './mats.js?v=3';
 const VS=`#version 300 es
 in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}`;
 const H=`#version 300 es

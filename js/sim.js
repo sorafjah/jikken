@@ -1,5 +1,5 @@
 // 粒のシミュレーション（画面には触らない）
-import {M,KIND,DENS,FLAM,COND} from './mats.js?v=2';
+import {M,KIND,DENS,FLAM,COND} from './mats.js?v=3';
 const {EMPTY,SAND,WET,WATER,FIRE,SEED,GUN,WETGUN,ICE,OIL,LAVA,IRON,STONE,OBSID,GLASS,MGLASS,GDUST,STEAM,CLOUD,SMOKE,PLANT,WOOD,FLOWER,CHAR,ASH,RUST,MIRON,SALT,SALTW,SOAP,ACID,SLIME,SNOW,DIAMOND,STAR,GOLD,HYDRO,FW,CONC,TITLE,WALL}=M;
 export let W=0,H=0,N=0,G=null,T=null,CW=0,CH=0,CX=0,CY=0,act=null,nxt=null,chg=null;
 export let tick=0;
@@ -332,6 +332,37 @@ export function bolt(x,y0){ // かみなり
 }
 /* ---- 植物 ---- */
 export const growers=[];
+/* ---- 鉄と金は、形を保ったまま落ちる ---- */
+export const holds=[]; // 描いている指。ふれている鉄は落ちない
+let seen=null,stamp=0;
+const metal=t=>t===IRON||t===GOLD;
+function metalFall(){
+  if(!seen||seen.length!==N){seen=new Int32Array(N);stamp=0}
+  const base=stamp;
+  for(let s=N-W-1;s>W;s--){
+    if(!metal(G[s]&255)||seen[s]>base)continue;
+    const id=++stamp,cells=[s];seen[s]=id;let v=0,held=false;
+    for(let h=0;h<cells.length;h++){const i=cells[h],x=i%W,y=(i/W)|0;v=Math.max(v,G[i]>>>24&31);
+      for(const q of holds)if((x-q.x)**2+(y-q.y)**2<q.r*q.r)held=true;
+      for(const d of [-1,1,-W,W,-W-1,-W+1,W-1,W+1]){const j=i+d;if(metal(G[j]&255)&&!(seen[j]>base)){seen[j]=id;cells.push(j)}}}
+    if(held){for(const i of cells)G[i]=(G[i]&0xe0ffffff)>>>0;continue}
+    cells.sort((a,b)=>b-a);
+    const nv=Math.min(10,v+1);let moved=0,wet=false;
+    for(let step=0,n=1+(nv>>2);step<n;step++){
+      let ok=true;
+      for(const i of cells){const b=i+W,t=G[b]&255;if(t===0||KIND[t]===4||seen[b]===id)continue;
+        if(KIND[t]===3){wet=true;continue}ok=false;break}
+      if(!ok||(wet&&(step>0||tick&1)))break;
+      for(let k=0;k<cells.length;k++){const i=cells[k],b=i+W,c=G[b];G[b]=G[i];G[i]=c;const q=chg[b];chg[b]=chg[i];chg[i]=q;seen[b]=id;seen[i]=0;cells[k]=b;wake(i);wake(b)}
+      moved++;
+    }
+    let free=true;for(const i of cells){const t=G[i+W]&255;if(!(t===0||KIND[t]===4||KIND[t]===3||seen[i+W]===id)){free=false;break}}
+    if(!free&&v>3){const a=Math.min(1,cells.length/160+v/20);sfx('clank',a,(cells[0]%W)/W);if(cells.length>60&&v>6)cb.shake(Math.min(5,cells.length/80))}
+    const keepV=free?(wet?Math.min(nv,3):nv):0;
+    for(const i of cells){G[i]=(G[i]&0xe0ffffff|keepV<<24)>>>0;if(free)wake(i)}
+  }
+  if(stamp>2e9){seen.fill(0);stamp=0}
+}
 function sprout(i,sp,sc=1,uw=0){
   const x=i%W,y=(i/W)|0;const g={x:x+.5,y:y+.5,sp,a:-Math.PI/2+(rnd()-.5)*.3,e:0,th:1,h:ri(256),n:0,uw,wob:rnd()*6};
   if(sp==='grass'){g.e=5+ri(8);g.a+=(rnd()-.5)*.9}
@@ -472,7 +503,7 @@ export function step(){
   // ようがんと水がいちどに大量にふれた
   if(lw>16&&rnd()<.25){explode(lwx%W,(lwx/W)|0,13+Math.min(16,lw*.45));disc('suijouki',lwx)}lw=0;
   hyA=hyA*.85+hyN;if(hyA>9){hyN=hyA;hyA=0;sfx('pop',Math.min(1,hyN/30),(hyI%W)/W);cb.wave(hyI%W,(hyI/W)|0,8+Math.min(16,hyN*.4));disc('pon',hyI);for(let k=0;k<hyN*.15;k++)spawnP(WATER,hyI%W,(hyI/W)|0,(rnd()-.5)*2,-rnd()*1.5,LIQA)}hyN=0;
-  stepP();stepCharge();stepGrow();heat();
+  stepP();stepCharge();stepGrow();metalFall();heat();
   if(tick%15===0)census();
 }
 function heat(){
