@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>つぶつぶ実験室</title>
+<meta name="description" content="指で砂や水や火を出して、まぜて遊ぶ2Dゲーム。流れる、燃える、固まる、爆発する。67のかくれた反応をさがして図鑑に残そう。">
+<meta name="theme-color" content="#0b0f22">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="つぶつぶ実験室"><meta property="og:description" content="砂、水、火。まぜると、なにが起こる？ 67のかくれた反応をさがす粒あそび。"><meta property="og:image" content="https://sorafjah.github.io/jikken/ogp.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head><body>
+<div id="app">
+  <main id="tank"><canvas id="gl"></canvas><canvas id="ov"></canvas>
+    <div id="top"><button id="bBook" aria-label="ずかんを ひらく"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.500 4 12 5.800 14.500 4 17.500 4 20 5.500V19c-2.500-1.400-5.500-1.400-8 .3-2.500-1.700-5.500-1.700-8-.3z"/><path d="M12 6v13"/></svg><span>ずかん</span><b id="cnt">0</b></button><i></i>
+      <button id="bFlip" aria-label="ひっくりかえす"><svg viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 6.500 8 9s-8 4-8 9M16 3c0 5-8 6.500-8 9s8 4 8 9"/></svg><span>さかさま</span></button>
+      <button id="bClear" aria-label="ぜんぶ ながす"><svg viewBox="0 0 24 24"><path d="M12 3v11m-5-4.500 5 5 5-5M4 20h5m6 0h5"/></svg><span>ながす</span></button></div>
+    <div id="toasts" aria-live="polite"></div>
+    <button id="undo" hidden>もとに もどす</button>
+    <p id="guide">さわると はじまる</p>
+  </main>
+  <nav id="panel"><div id="jars"></div></nav>
+</div>
+<section id="book" hidden><header><h1>ずかん</h1><p><b id="bc">0</b><small id="bt"></small></p><button id="bSound" aria-pressed="true"></button><button id="bClose" aria-label="とじる"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div id="scroll"><div id="next"></div><div id="cards"></div><button id="bReset">ずかんを 最初から やりなおす</button></div>
+  <div id="detail" hidden></div></section>
+<script type="module" src="js/main.js?v=1"></script>
+</body></html>
