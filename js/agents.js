@@ -89,7 +89,7 @@ export function step(){
   for(let k=A.roc.length-1;k>=0;k--){const r=A.roc[k];r.f--;r.vy+=.03;r.x+=r.vx+Math.sin(r.f*.5)*.2;r.y+=r.vy;light(r.x,r.y,(rnd()-.5)*.3,.5+rnd()*.4,16,1,.8,.4);const t=id(r.x,r.y);if(r.f<=0||r.y<H*.10||(solid(t)&&r.f<50)||t===M.WALL){r.y=Math.max(6,r.y);r.x=Math.max(4,Math.min(W-4,r.x));burst(r);A.roc.splice(k,1)}}
   for(let k=A.rings.length-1;k>=0;k--)if(++A.rings[k].t>14)A.rings.splice(k,1);
   // ゆきだるま
-  if(!A.man&&S.tick%60===0&&C[M.SNOW]>2300&&S.tick-manT>2400&&rnd()<.5){for(let q=0;q<20;q++){const x=(16+rnd()*(W-32))|0;let y=(H*.15)|0;while(y<H-2&&(id(x,y)===0||KIND[id(x,y)]===4))y++;if([1,3,6,9].every(q=>id(x,y+q)===M.SNOW)&&Math.abs(top(x-6)-y)<5&&Math.abs(top(x+6)-y)<5){A.man={x,y:y+2,g:0,m:1};disc('daruma',x,y-10);S.sfx('sprout',.6,x/W);break}}}
+  if(!A.man&&S.tick%60===0&&C[M.SNOW]>2300&&S.tick-manT>2400&&rnd()<.5){for(let q=0;q<60;q++){const x=(16+rnd()*(W-32))|0;let y=(H*.10)|0;while(y<H-12&&!([0,1,2,4].every(k=>id(x,y+k)===M.SNOW)))y++;if([1,3,6,9].every(q=>id(x,y+q)===M.SNOW)&&Math.abs(top(x-6)-y)<9&&Math.abs(top(x+6)-y)<9){A.man={x,y:y+2,g:0,m:1};disc('daruma',x,y-10);S.sfx('sprout',.6,x/W);break}}}
   if(A.man){const m=A.man;if(m.g<1)m.g+=.02;const t=T(m.x,m.y-8);const g=ground(m);if(!g)m.y+=1;else if(g===2)m.y-=1;if(t>24){m.m-=(t-22)*.00006;if(rnd()<.05)S.spawnP(M.WATER,m.x+(rnd()-.5)*10,m.y-8,0,0,40)}if(m.m<.35){A.man=null;manT=S.tick}}
   // ブラックホール
   const b=A.bh;if(b){b.t++;const at=S.attract;at.on=1;at.x=b.x;at.y=b.y;b.r=Math.min(6+Math.sqrt(at.mass)*.16,18)*Math.min(1,b.t/30);at.eat=b.r;at.r=70+b.r*11;
@@ -111,7 +111,7 @@ export function step(){
   if(I.burn>25&&calm>420){disc('takibi',...findBurn())}
 }
 function findBurn(){for(let q=0;q<9000;q++){const i=ri(S.N);if((S.G[i]&255)===M.WOOD&&(S.G[i]>>>16&128))return[i%S.W,(i/S.W)|0]}return[S.W/2,S.H/2]}
-function top(x){let y=2;while(y<S.H-1){const t=id(x,y);if(t!==0&&KIND[t]!==4)break;y++}return y}
+function top(x){let y=2;while(y<S.H-1){if(solid(id(x,y))&&solid(id(x,y+1))&&solid(id(x,y+3)))break;y++}return y}
 function bang(b){A.bh=null;const at=S.attract;at.on=0;const m=Math.min(2600,500+at.mass);at.mass=0;
   S.cb.flash(1.6,b.x,b.y);S.cb.shake(20);S.cb.wave(b.x,b.y,70);S.sfx('bang',1,b.x/S.W);
   const mats=[M.STAR,M.SAND,M.WATER,M.SEED,M.SNOW,M.GOLD,M.DIAMOND,M.SALT,M.WATER,M.WET,M.STAR,M.GDUST];
