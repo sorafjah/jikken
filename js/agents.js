@@ -1,6 +1,6 @@
 // 生きもの・シャボンだま・花火・ブラックホールなど
-import * as S from './sim.js';
-import {M,KIND} from './mats.js';
+import * as S from './sim.js?v=2';
+import {M,KIND} from './mats.js?v=2';
 const {rnd,ri}=S;
 export const A={bub:[],fish:[],fly:[],egg:[],piyo:[],roc:[],man:null,bh:null,bolts:[],slime:null,rings:[]};
 let disc=()=>{};export const setDisc=f=>disc=f;

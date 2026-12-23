@@ -1,5 +1,5 @@
 // 粒のシミュレーション（画面には触らない）
-import {M,KIND,DENS,FLAM,COND} from './mats.js';
+import {M,KIND,DENS,FLAM,COND} from './mats.js?v=2';
 const {EMPTY,SAND,WET,WATER,FIRE,SEED,GUN,WETGUN,ICE,OIL,LAVA,IRON,STONE,OBSID,GLASS,MGLASS,GDUST,STEAM,CLOUD,SMOKE,PLANT,WOOD,FLOWER,CHAR,ASH,RUST,MIRON,SALT,SALTW,SOAP,ACID,SLIME,SNOW,DIAMOND,STAR,GOLD,HYDRO,FW,CONC,TITLE,WALL}=M;
 export let W=0,H=0,N=0,G=null,T=null,CW=0,CH=0,CX=0,CY=0,act=null,nxt=null,chg=null;
 export let tick=0;
@@ -522,14 +522,32 @@ export function paint(key,x,y,r){
   }
   return n;
 }
+export function pourLiquid(key,x0,y0,x1,y1,r){ // 液体は指先から粒がこぼれる(線の形のまま現れない)
+  const id=M[key],n=Math.round(r*r*1.1);
+  for(let k=0;k<n;k++){const u=rnd(),a=rnd()*6.283,d=Math.sqrt(rnd())*r*.8;
+    const X=(x0+(x1-x0)*u+Math.cos(a)*d)|0,Y=(y0+(y1-y0)*u+Math.sin(a)*d*1.3)|0;if(X<1||Y<1||X>=W-1||Y>=H-1)continue;const i=Y*W+X,t=G[i]&255;
+    if(t===0||(KIND[t]===4&&t!==id)){put(i,id);G[i]=(G[i]|(2+ri(11))<<24)>>>0}
+    else if(KIND[t]===3&&t!==id&&rnd()<.15)put(i,id);
+  }
+}
+export function drain(t){ // 底の栓がぬけて、まんなかへ流れ落ちる
+  const mid=(W-1)/2,open=Math.min(1,.12+t/70),v=1+Math.min(4,t/45|0);let left=0;
+  for(let s=0;s<v;s++){const lr=(s+t)&1;
+    for(let y=H-2;y>0;y--){const row=y*W;
+      for(let k=1;k<W-1;k++){const x=lr?k:W-1-k,i=row+x,c=G[i];if(!c||(c&255)===WALL)continue;
+        if(y===H-2){if(Math.abs(x-mid)<=mid*open+1){G[i]=0;continue}}
+        else{if(!G[i+W]){G[i+W]=c;G[i]=0;continue}
+          const d=x<mid?1:-1;if(rnd()<.7&&!G[i+W+d]&&!G[i+d]){G[i+W+d]=c;G[i]=0;continue}
+          if((c&255)!==SAND&&rnd()<.5&&!G[i+d]){G[i+d]=c;G[i]=0}}
+      }}}
+  for(let i=W;i<N-W;i++){const id=G[i]&255;if(id&&id!==WALL)left++}
+  return left;
+}
 export function flip(){ // 上下さかさま
   let sand=0;for(let i=0;i<N;i++)if((G[i]&255)===SAND)sand++;
   G.reverse();T.reverse();chg.fill(0);live.length=0;growers.length=0;P.n=0;
   for(let i=0;i<N;i++){const id=G[i]&255;if(id)G[i]=(G[i]&0x00ffffff)>>>0;if(KIND[id]===3&&id!==LAVA&&id!==MGLASS&&id!==MIRON)G[i]=(G[i]&0xff80ffff|LIQA<<16)>>>0}
   wakeAll();if(sand>1500)disc('tokei',((H*.5)|0)*W+(W>>1));
-}
-export function slideDown(n){ // 底がぬける
-  for(let y=H-2;y>0;y--){const sy=y-n;for(let x=1;x<W-1;x++)G[y*W+x]=sy>0?G[sy*W+x]:0}
 }
 export function clear(){G.fill(0);border();T.fill(AMB);chg.fill(0);live.length=0;growers.length=0;P.n=0;rain=0;rainbow=0;stormT=0;frz=mlt=snw=rn=0;wakeAll();counts.fill(0)}
 export const snapshot=()=>({W,H,G:G.slice(),T:T.slice()});

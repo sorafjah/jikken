@@ -1,9 +1,9 @@
-import * as S from './sim.js';
-import * as AG from './agents.js';
-import * as AU from './audio.js';
-import {Renderer} from './render.js';
-import {M,TABLE,KIND,BASIC,EXTRA} from './mats.js';
-import {ENTRIES} from './entries.js';
+import * as S from './sim.js?v=2';
+import * as AG from './agents.js?v=2';
+import * as AU from './audio.js?v=2';
+import {Renderer} from './render.js?v=2';
+import {M,TABLE,KIND,BASIC,EXTRA} from './mats.js?v=2';
+import {ENTRIES} from './entries.js?v=2';
 const $=q=>document.querySelector(q),A=AG.A;
 const tank=$('#tank'),cv=$('#gl'),ov=$('#ov'),ox=ov.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -22,7 +22,7 @@ function size(){
   const s=Math.max(1.5,Math.sqrt(w*h/108000));const GW=Math.round((w/s+2)/4)*4,GH=Math.round((h/s+2)/4)*4;
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch;ov.width=cw;ov.height=ch}
   scale=w/(GW-2);if(GW!==S.W||GH!==S.H){if(mode==='flip'||mode==='drain')mode='play';S.init(GW,GH);AG.reset();R.grid(GW,GH);undoS=null;if(!started)title()}
-  const pw=$('#panel').clientWidth-12;$('#jars').style.setProperty('--cw',Math.floor(pw>1000?pw/20:pw>=690?pw/10:pw/5.38)+'px');
+  const pw=$('#jars').clientWidth-12;$('#jars').style.setProperty('--cw',Math.floor(pw>1100?pw/19:pw>=600?pw/10:pw>=270?pw/5.05:pw/4.4)+'px');
 }
 let undoS=null;
 /* ---- タイトル ---- */
@@ -56,11 +56,12 @@ function swatch(k,s=18){
   return c;
 }
 function buildJars(){
-  jars.textContent='';const all=[];for(const b of BASIC)all.push([b[0],b[1],null]);for(const e of EXTRA)all.push(e);
+  jars.textContent='';$('#erase').textContent='';const all=[];for(const b of BASIC)all.push([b[0],b[1],null]);for(const e of EXTRA)all.push(e);
   // 2段で、左から2ページ(5列ずつ)
+  const er=all.splice(all.findIndex(a=>a[0]==='ERASE'),1)[0];
   const order=[];for(let p=0;p<2;p++)for(let c=0;c<5;c++)order.push(all[p*10+c],all[p*10+5+c]);
   const land=matchMedia('(orientation:landscape) and (max-height:520px)').matches;
-  for(const [k,n,ek] of land?all:order){const b=document.createElement('button');b.className='jar';b.dataset.k=k;const s=document.createElement('span');b.append(s);const t=document.createTextNode(n);b.append(t);jar[k]=b;b._ek=ek;b._t=t;b._n=n;b._s=s;b.style.setProperty('--c',col[k]);jars.append(b);paintJar(b);
+  for(const [k,n,ek] of [...(land?all:order.filter(Boolean)),er]){const b=document.createElement('button');b.className='jar';b.dataset.k=k;const s=document.createElement('span');b.append(s);const t=document.createTextNode(n);b.append(t);jar[k]=b;b._ek=ek;b._t=t;b._n=n;b._s=s;b.style.setProperty('--c',col[k]);(k==='ERASE'?$('#erase'):jars).append(b);paintJar(b);
     b.onclick=()=>{AU.start();if(ek&&!save.f[ek]){toast(null,'ひみつの 材料',E[ek][4],'hint');AU.play('tap');return}select(k);AU.play('tap')}}
   select(sel);
 }
@@ -85,8 +86,8 @@ function shoot(){ // その場の写真をとる
 }
 function toast(k,a,b,cls=''){
   const t=document.createElement('button');t.className='toast '+cls;if(k){const p=document.createElement('span');p.className='ph';p.style.backgroundImage=`url(${save.f[k]})`;t.append(p)}
-  const d=document.createElement('span'),s=document.createElement('small'),n=document.createElement('b');s.textContent=a;n.textContent=b;d.append(s,n);t.append(d);const box=$('#toasts');while(box.children.length>=2)box.firstChild.remove();box.append(t);
-  const kill=()=>{t.classList.add('out');setTimeout(()=>t.remove(),420)};t.onclick=()=>{if(k){t.remove();openBook();detail(k)}else kill()};setTimeout(kill,cls?4200:3000);
+  const d=document.createElement('span'),s=document.createElement('small'),n=document.createElement('b');s.textContent=a;n.textContent=b;d.append(s,n);t.append(d);const box=$('#toasts');while(box.children.length>=3)box.firstChild.remove();box.append(t);
+  const kill=()=>{t.classList.add('out');setTimeout(()=>t.remove(),420)};t.onclick=()=>{if(k){t.remove();openBook();detail(k)}else kill()};setTimeout(kill,cls?6500:6000);
 }
 /* ---- ずかん ---- */
 const SND={1:'<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18.300 6.200a8.500 8.500 0 0 1 0 11.600"/></svg>おと',0:'<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5m0-5-5 5"/></svg>おとなし'};
@@ -120,9 +121,9 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 function pour(){
   calm=ptr.size?0:calm+1;AG.setCalm(calm);
   for(const p of ptr.values()){p.t++;if(p.mute>0){p.mute--;continue}
-    if(sel==='BOLT'){if(p.t%16===1)S.bolt(p.x,1);p.lx=p.x;p.ly=p.y;continue}
+    if(sel==='BOLT'){if(p.t%75===1)S.bolt(p.x,1);p.lx=p.x;p.ly=p.y;continue}
     const base=Math.max(4,S.W/52),r=base*(1+Math.min(p.t,110)/110*.75)*(sel==='SEED'?1.3:1);const dx=p.x-p.lx,dy=p.y-p.ly,d=Math.hypot(dx,dy),n=Math.min(40,Math.ceil(d/(r*.6))||1);
-    for(let i=1;i<=n;i++)S.paint(sel,p.lx+dx*i/n,p.ly+dy*i/n,r);p.lx=p.x;p.ly=p.y}
+    if(KIND[M[sel]]===3)S.pourLiquid(sel,p.lx,p.ly,p.x,p.y,r);else for(let i=1;i<=n;i++)S.paint(sel,p.lx+dx*i/n,p.ly+dy*i/n,r);p.lx=p.x;p.ly=p.y}
 }
 /* ---- つなぎ ---- */
 let fx=0,fy=0,shake=0,flash=0,rainA=0;
@@ -131,7 +132,7 @@ S.cb.bubble=AG.bubble;S.cb.egg=AG.egg;S.cb.rocket=AG.rocket;S.cb.bh=AG.blackhole
 S.cb.wave=(x,y,r)=>R.waves.push({x,y,r:2,a:Math.min(1.4,r/22)});S.cb.shake=v=>{if(!reduce)shake=Math.min(14,shake+v)};S.cb.flash=(v,x,y)=>{v*=reduce?.3:1;if(v>flash){flash=v;fx=x;fy=y}};
 function tickOnce(){
   if(mode==='flip'){anim+=1/36;if(anim>=1){mode='play';S.flip();AG.flip()}return}
-  if(mode==='drain'){anim++;S.slideDown(1+(anim*.32|0));AG.step();if(anim>58){S.clear();AG.reset();mode='play';$('#undo').hidden=false;setTimeout(()=>{$('#undo').hidden=true;undoS=null},7000)}return}
+  if(mode==='drain'){anim++;const left=S.drain(anim);AG.step();if(anim%40===20&&left>600)AU.play('drain');AU.level('stream',Math.min(.16,left*.00002));if(anim>=300||(anim>60&&left<30)){S.clear();AG.reset();mode='play';$('#undo').hidden=false;setTimeout(()=>{$('#undo').hidden=true;undoS=null},7000)}return}
   if(mode==='play'){pour();S.step();AG.step()}else if(mode==='title'&&S.tick>=0){S.step();AG.step();if(S.rnd()<.12)AG.light(S.rnd()*S.W,S.H*(.2+S.rnd()*.4),(S.rnd()-.5)*.3,-.2-S.rnd()*.3,80,1,.8,.45,.99)}
   shake*=.86;flash*=.90;for(const w of R.waves){w.r+=2.6;w.a*=.90}
   rainA+=((S.rainbow>0?1:0)-rainA)*.02;
